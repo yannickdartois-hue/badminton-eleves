@@ -265,7 +265,7 @@ function schema(k){
 function illustration(src,vid,alt,principe,sch){
   const pr=principe?`<p class="principe"><b>Le principe</b> ${esc(principe)}</p>`:'';
   const bv=vid?`<button type="button" class="bt mini" data-act="video" data-u="${vid.u}" data-t="${esc(vid.t)}">▶ Voir la vidéo · ${duree(vid.d)}</button>`:'';
-  const av=vid&&vid.v?`<p class="avert small vverif">⚠ Vidéo à vérifier : son titre sur la chaîne vient de l’ancienne numérotation, elle montre peut-être un autre exercice.</p>`:'';
+  const av='';   /* v1.19 : l'avertissement « vidéo à vérifier » ne s'affiche plus aux élèves */
   if(src){
     const img=`<img src="${src}" alt="${esc(alt)}" loading="lazy">`;
     return (vid?`<button type="button" class="illus" data-act="video" data-u="${vid.u}" data-t="${esc(vid.t)}">${img}<span class="play" aria-hidden="true">▶</span><span class="lv">Voir la vidéo · ${duree(vid.d)}</span></button>`
@@ -302,7 +302,7 @@ function vSeance(){
   const E=elv(),n=S.seance,r=rec(E.id,n);
   let h=`<h2>Séance ${n} · ${esc(E.nom)}</h2>${barreTourS()}
   <label class="coche disp"><input type="checkbox" data-ch="disp" ${r.disp?'checked':''}> Aujourd’hui je suis dispensé(e)</label>
-  ${r.disp?AVT('blesse','Dispensé(e) : tu travailles un rôle (coach, arbitrage) ou l’analyse, et tu arbitres en poule.'):'<p class="muted small">Tes 2 axes de travail, l’exercice choisi pour chacun, et le niveau atteint.</p>'}`;
+  ${r.disp?AVT('blesse','Dispensé(e) : tu travailles un rôle (coach, arbitrage) ou l’analyse, et tu arbitres en poule.'):''}`;
   if(!r.axes[0]&&!r.axes[1]&&!derniereEtoile(E.id,n))h+=`<p class="avert">Commence par ton étoile (onglet Étoile) : elle te propose tes 2 axes les plus faibles.</p>`;
   [0,1].forEach(sl=>{
     const k=r.axes[sl],a=axe(k),q=valideQuand(E.id,k);
@@ -316,7 +316,7 @@ function vSeance(){
         const solo=r.exos.filter(y=>y.slot===sl).length===1;
         h+=`<div class="exo"><label class="ch">Exercice choisi</label><select data-ch="ex" data-i="${i}" aria-label="Numéro d’exercice">${optExos(k,x.ex)}</select>
           ${x.ex?fiche(x.ex)+`<label class="ch" style="margin-top:12px">J’ai atteint… <span class="small muted" style="font-weight:400">(touche ta ligne)</span></label>${choixCriteres(exInfo(x.ex).e,i,x.niv)}${x.niv?verifPar(E,i,x):''}${x.niv&&window.prochainPas?prochainPas(E,k,sl,x,i):''}
-          <label class="ch">Remarque</label><input type="text" data-ch="exrq" data-i="${i}" value="${esc(x.rq)}" placeholder="ex. 6 sur 10, revers à revoir">`:''}
+          <details class="rq"${x.rq?' open':''}><summary>✎ Remarque</summary><input type="text" data-ch="exrq" data-i="${i}" value="${esc(x.rq)}" placeholder="ex. 6 sur 10, revers à revoir"></details>`:''}
           ${solo?'':`<div style="margin-top:8px"><button class="bt mini" type="button" data-act="delex" data-i="${i}">Retirer cet exercice</button></div>`}</div>`;
       });
       h+=`<div class="rangee" style="margin-top:10px"><button class="bt mini" type="button" data-act="addex" data-slot="${sl}">＋ Un autre exercice sur cet axe</button></div>
