@@ -27,7 +27,7 @@ window.EPS_AIDE={appli:'Badminton · Élève',bouton:false,publics:[
 <li>Onglet Séance : <b>Ma gestion des 15 minutes</b> (échauffement en duo, puis en duel).</li>
 <li>Le professeur lit ces analyses pour noter ton projet de jeu (AFL1) et ton analyse (AFL2).</li></ul>`},
 {t:'Code oublié, changer de tablette',html:`<ul><li><b>Code oublié</b> : touche « Code oublié ? » sous le carnet. Le carnet ne peut pas être rouvert : supprime-le, crée un nouveau groupe, et demande au professeur le <b>QR de reprise</b> de chaque élève (il rend l’étoile, les axes, les poules) : Mon groupe → « Scanner le QR de l’élève qui arrive ».</li><li><b>Pour ne pas l’oublier</b> : notez le code au dos du carnet ou dans l’agenda.</li></ul>`},
-{t:'Envoyer en fin de séance',html:`<ul><li><b>Envoyer</b> → <span class="bouton">Montrer le QR code</span> au professeur (un QR par élève, puis un pour la poule), ou envoi en ligne si le professeur l’a activé.</li>
+{t:'Envoyer en fin de séance',html:`<ul><li><b>Envoyer</b> → <span class="bouton">▦ Montrer le QR au prof</span> (un QR par élève, puis un pour la poule), ou envoi en ligne si le professeur l’a activé.</li>
 <li>Un bandeau rouge rappelle une séance non envoyée.</li>
 <li>Un élève change de groupe : <b>Mon groupe</b> → « … part », puis sur l’autre tablette « Scanner le QR de l’élève qui arrive ».</li></ul>`}]}
 ]};
