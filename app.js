@@ -183,15 +183,18 @@ function rendre(){
   $('#seances').hidden=!g;
   if(g)EPSSeances.bouton($('#btnSeance'),{cle:'badminton-eleves:seance',rang:S.seance-1,total:NB_SEANCES,texte:'S'+S.seance+' <span aria-hidden="true">▾</span>'});
   // qui saisit
-  const parEleve=['seance','etoile','poule','progres'].includes(S.tab)&&S.eleves.length>1;
+  const parEleve=['seance','etoile','poule','progres','or'].includes(S.tab)&&S.eleves.length>1;
   $('#qui').hidden=!parEleve;
   $('#qui').innerHTML=parEleve?S.eleves.map((e,i)=>`<button type="button" data-act="qui" data-v="${i}" class="${S.cur===i?'ici':''}">${esc(e.nom.split(/\s+/)[0]||e.nom)}</button>`).join(''):'';
   // onglets
-  const O=[['seance','🏸','Séance'],['etoile','⭐','Étoile'],['poule','🏆','Poule'],['progres','📈','Progrès'],['regles','📖','Règles'],['envoi','📤','Envoyer']];
+  let O=[['seance','🏸','Séance'],['etoile','⭐','Étoile'],['poule','🏆','Poule'],['progres','📈','Progrès'],['regles','📖','Règles'],['envoi','📤','Envoyer']];
+  if(S.tab==='or'&&!(window.PORE&&PORE.actif()))S.tab='seance';
+  if(window.PORE&&PORE.actif()){const iR=O.findIndex(o=>o[0]==='regles');O.splice(iR<0?O.length-1:iR,0,['or','🥇','Défis'])}
   const ne2=nonEnvoyees().length;
   $('#onglets').innerHTML=O.map(o=>`<button type="button" data-act="tab" data-v="${o[0]}" class="${S.tab===o[0]?'ici':''}${o[0]==='envoi'&&ne2?' alerte':''}"><i aria-hidden="true">${o[1]}</i><b>${o[2]}</b></button>`).join('');
   $('#onglets').hidden=!g;
-  const V={progres:()=>window.vProgres?vProgres():'',regles:vRegles,groupe:vGroupe,seance:vSeance,etoile:vEtoile,poule:vPoule,envoi:vEnvoi};
+  $('#onglets').style.gridTemplateColumns='repeat('+O.length+',1fr)';
+  const V={or:()=>window.PORE?PORE.vue():'',progres:()=>window.vProgres?vProgres():'',regles:vRegles,groupe:vGroupe,seance:vSeance,etoile:vEtoile,poule:vPoule,envoi:vEnvoi};
   const ne=nonEnvoyees();
   $('#main').innerHTML=(ne.length&&S.tab!=='envoi'&&S.tab!=='groupe'?`<button type="button" class="nonenvoye eps-av-ligne" data-act="tab" data-v="envoi">${AVM('envoyer')}<span>⚠ Séance ${ne.join(', ')} non envoyée au professeur — touche ici pour l’envoyer</span></button>`:'')+(V[S.tab]||vSeance)();
 }
@@ -516,6 +519,7 @@ function fichiers(n){
   toursDe(n).forEach(([t,P])=>P.joueurs.forEach((j,i)=>{if(mine.has(j))return;const o=autres[j]||(autres[j]={tours:[]});
     const res=Object.assign(TTL.resumePoule(P,i),{brut:pouleBrute(P)});if(t===1)o.poule=res;else o.tours.push(Object.assign({tour:t},res))}));
   Object.entries(autres).forEach(([j,x])=>L.push({nom:TTL.nomFichier(S.classe,j,n,'poule'),o:{app:'badminton-eleves',version:VERSION,type:'poule',activite:'Badminton',classe:S.classe,eleve:j,seance:n,date:today(),exportedAt:new Date().toISOString(),saisiPar:S.eleves.map(e=>e.nom).join(', '),poule:x.poule||null,tours:x.tours.length?x.tours:undefined}}));
+  if(window.PORE)PORE.fichiers(n).forEach(f=>L.push(f)); // Partenaire en Or (défis du groupe)
   return L;
 }
 function vEnvoi(){
@@ -562,6 +566,7 @@ async function montrerTransfert(i){
 function recevoirClasse(o){
   if(o.t!=='C')throw new Error('Ce n’est pas le QR de la classe.');
   const cfg={classe:o.c,eleves:o.l||[],lien:o.u||'',k:o.k||''};
+  if(o.po)cfg.po=o.po; // Partenaire en Or : niveaux, règles, séances où l'onglet Défis apparaît
   if(window.EPSCode)EPSCode.memoriserCle(o.c,o.cc);
   if(window.EPSCode&&EPSCode.appliquerJour&&o.cj)EPSCode.appliquerJour(o.c,o.cj); // QR du jour : ouvre la séance sans taper le code
   ROOT.classes[o.c]=cfg;
@@ -718,11 +723,12 @@ function qrSvg(txt){
 async function montrerQR(i){
   if(!QRS){const n=S.seance;const F=fichiers(n);
     // un QR par élève du groupe ; la poule (autres joueurs) part dans un seul QR
-    const el=F.filter(f=>f.o.type!=='poule');QRS=[];
+    const el=F.filter(f=>f.o.type!=='poule'&&f.o.type!=='or');QRS=[];
     for(const f of el){const k=S.eleves.findIndex(E=>E.nom===f.o.eleve);QRS.push({titre:(k>=0?'ABC'[k]+' · ':'')+f.o.eleve,txt:await TTL.chaineQR(f.o)})}
     for(const [t,P] of toursDe(n)){
       const q={a:'BDE',v:1,t:'P',c:S.classe,s:+cleTour(n,t),d:today(),ts:Math.round(Date.now()/1000),p:[P.num,P.fmt,P.joueurs,P.arbDisp||'',P.matchs.map(m=>[m.a,m.b,m.arb,m.f||'',(m.m||[]).filter(x=>x&&x[0]!==''&&x[1]!=='').map(x=>[+x[0],+x[1]]),m.pj||0,m.pjok||0,m.codes?[m.codes.a,m.codes.b]:0,m.dbl?1:0,anQR(m)]),P.rb?1:0]};
       QRS.push({titre:'Poule '+P.num+(t>1?' · tour '+t:'')+' (tous les matchs)',txt:await chaineBrute(q)})}
+    if(window.PORE)for(const q of await PORE.qrs(n))QRS.push(q);
   }
   const k=Math.max(0,Math.min(i,QRS.length-1)),Q=QRS[k];
   fen(`<h3>${esc(Q.titre)} · séance ${S.seance}</h3><p class="small muted">QR ${k+1} sur ${QRS.length}</p><div class="qrbox" id="tqr"></div><p class="small" id="tqn" style="text-align:center;font-weight:700"></p>
@@ -910,4 +916,4 @@ function classeQR(o){if(!S||(typeof DEMO!=='undefined'&&DEMO)||!o||o.t!=='C'||!o
 if(window.EPSCode)EPSCode.eleve({app:'bde',qrApp:'BDE',scanner:v=>TTQR.scanner(async t=>{let o;try{o=await TTQR.decoder(t)}catch(e){throw new Error('Ce QR n’est pas un QR de cette appli. Demande le QR du jour à ton professeur.')}classeQR(o);await v(o);return recevoirClasse(o)},{titre:'QR du jour',aide:'Scanne le QR affiché par le professeur : la séance s’ouvre.'}),
   classe:()=>S?(S.classe||'—'):'',cleObligatoire:true,seance:()=>S?String(S.seance):'',seances:()=>Array.from({length:NB_SEANCES},(_,i)=>String(i+1)),nom:s=>'Séance '+s,
   ouvrir:s=>{if(!S)return;S.seance=+s;S.jours=S.jours||{};S.jours[today()]=+s;S.tour=1;sauver();rendre()},
-  actif:()=>!!S&&['seance','etoile','poule'].includes(S.tab),libre:['qui','tourS','tour','video','tab','seance','fermer','fermerVoile','qrnav'],demo:()=>typeof DEMO!=='undefined'&&DEMO});
+  actif:()=>!!S&&['seance','etoile','poule','or'].includes(S.tab),libre:['qui','tourS','tour','video','tab','seance','fermer','fermerVoile','qrnav'],demo:()=>typeof DEMO!=='undefined'&&DEMO});

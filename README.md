@@ -30,3 +30,6 @@ QR : `BDE1:` + JSON compact compressé (deflate-raw, base64url). Codes secrets d
 - **Charte v1** : `eps-charte-v1.css` et `eps-aide.js` recopiés tels quels depuis `mon-eps/atelier/ecran-de-cours/commun` (source unique). Couleur du badminton du portail (#0e7490). Thème sombre seulement en option (`data-theme="dark"`).
 - **Mode d'emploi** : bouton « ? » en haut (texte dans `aide.js`) ; option « Lecture facilitée ».
 - **Fichiers partagés avec badminton-prof** : `logique.js`, `scan.js`, `donnees.js`, `qrcode.js`, `jsqr.js`, `eps-aide.js`, `eps-charte-v1.css` — copies identiques, vérifiées par `badminton-prof/tests/circuit.js`.
+
+## Partenaire en Or (05/12/2026) — `eps-or.js`, `or-eleve.js`
+Défis coopératifs (idée : « Le Partenaire en Or », EPS Mania). L'onglet **Défis** n'apparaît que les séances cochées par le professeur (outil prof → Défis or → Réglages ; réglage transmis par le QR du jour, champ `po`), ou en démo. Chaque élève touche le niveau réussi (🥉 bronze 1 pt, 🥈 argent 2, 🥇 or 3 ; critères calés sur l'axe GAREEPS « Assurer la continuité du jeu »), puis son partenaire. Partenaire du même groupe : noté pour les deux. Envoi avec la séance : fichier `…_or.json` (`type: "or"`) ou QR « Défis or » (`t:'O'`). `eps-or.js` est identique dans les 6 dépôts (applis élève, outils prof, cycles).
