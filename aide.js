@@ -8,7 +8,7 @@ window.EPS_AIDE={appli:'Badminton · Élève',bouton:false,publics:[
 </ul>`},
 
 {t:'Commencer (premier cours)',html:`<ol>
-<li><b>Mon groupe</b> → <span class="bouton">Scanner le QR de la classe</span> : vise le QR que le professeur affiche.</li>
+<li><b>Mon groupe</b> → <span class="bouton">Scanner le QR de la classe</span> : vise le QR que le professeur affiche (le <b>QR d’inscription</b>, avec la liste de la classe).</li>
 <li>Choisissez vos noms dans la liste (2 ou 3 élèves par tablette).</li>
 <li>Choisissez un <b>code secret à 4 chiffres</b> et retenez-le : il ouvre votre carnet à chaque cours. Un autre groupe ne peut pas le lire.</li>
 </ol><p class="astuce">Aux cours suivants : touche le nom de ton groupe sur l’accueil, puis le code.</p>`},
